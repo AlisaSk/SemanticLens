@@ -1,0 +1,766 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SemanticLens API",
+    "description": "\nSemanticLens backend: toxicity detection for single comments and CSV files,\nand topic discovery for CSV files.\n\nAll errors use one shape: `{\"error\": {\"code\": \"...\", \"message\": \"...\", \"details\": {}}}`.\n",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Service health check",
+        "operationId": "get_health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/toxicity/models": {
+      "get": {
+        "tags": [
+          "Toxicity"
+        ],
+        "summary": "List toxicity models",
+        "operationId": "list_models_api_toxicity_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/toxicity/analyze": {
+      "post": {
+        "tags": [
+          "Toxicity"
+        ],
+        "summary": "Analyze a single comment (UC-1)",
+        "operationId": "analyze_comment_api_toxicity_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeCommentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeCommentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requested model is not available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Analysis failed; the user can retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/toxicity/batch": {
+      "post": {
+        "tags": [
+          "Toxicity"
+        ],
+        "summary": "Analyze a CSV file with comments (UC-2)",
+        "description": "Upload a UTF-8 CSV file with a `comment_text` column and at most 1000 comments. Row numbers in the response are 1-based and exclude the header.",
+        "operationId": "analyze_batch_api_toxicity_batch_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_batch_api_toxicity_batch_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeBatchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requested model is not available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Analysis failed; the user can retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/topics/models": {
+      "get": {
+        "tags": [
+          "Topics"
+        ],
+        "summary": "List topic discovery models",
+        "operationId": "list_models_api_topics_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/topics/discover": {
+      "post": {
+        "tags": [
+          "Topics"
+        ],
+        "summary": "Discover topics in a CSV file (UC-3)",
+        "description": "Uses the same CSV format and limits as `/toxicity/batch`.",
+        "operationId": "discover_topics_api_topics_discover_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_discover_topics_api_topics_discover_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoverTopicsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requested model is not available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Analysis failed; the user can retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyzeBatchResponse": {
+        "properties": {
+          "model": {
+            "$ref": "#/components/schemas/ToxicityModelKind"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Total",
+            "description": "Number of analyzed comments."
+          },
+          "toxic_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Toxic Count"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/BatchRowSchema"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "total",
+          "toxic_count",
+          "results"
+        ],
+        "title": "AnalyzeBatchResponse"
+      },
+      "AnalyzeCommentRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Comment to check.",
+            "examples": [
+              "You are such an idiot!"
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToxicityModelKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Model to use. The server default is used when omitted."
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "AnalyzeCommentRequest"
+      },
+      "AnalyzeCommentResponse": {
+        "properties": {
+          "model": {
+            "$ref": "#/components/schemas/ToxicityModelKind"
+          },
+          "analysis": {
+            "$ref": "#/components/schemas/CommentAnalysisSchema"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "analysis"
+        ],
+        "title": "AnalyzeCommentResponse"
+      },
+      "BatchRowSchema": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "is_toxic": {
+            "type": "boolean",
+            "title": "Is Toxic",
+            "description": "True when the highest category score is at least 0.5."
+          },
+          "overall_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Overall Score",
+            "description": "Highest score across all categories."
+          },
+          "scores": {
+            "$ref": "#/components/schemas/ToxicityScoresSchema"
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Row",
+            "description": "1-based row number of the comment, header excluded."
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "is_toxic",
+          "overall_score",
+          "scores",
+          "row"
+        ],
+        "title": "BatchRowSchema"
+      },
+      "Body_analyze_batch_api_toxicity_batch_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "CSV file with a `comment_text` column."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToxicityModelKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Model to use."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_analyze_batch_api_toxicity_batch_post"
+      },
+      "Body_discover_topics_api_topics_discover_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "CSV file with a `comment_text` column."
+          },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TopicModelKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Model to use."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_discover_topics_api_topics_discover_post"
+      },
+      "CommentAnalysisSchema": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "is_toxic": {
+            "type": "boolean",
+            "title": "Is Toxic",
+            "description": "True when the highest category score is at least 0.5."
+          },
+          "overall_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Overall Score",
+            "description": "Highest score across all categories."
+          },
+          "scores": {
+            "$ref": "#/components/schemas/ToxicityScoresSchema"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "is_toxic",
+          "overall_score",
+          "scores"
+        ],
+        "title": "CommentAnalysisSchema"
+      },
+      "DiscoverTopicsResponse": {
+        "properties": {
+          "model": {
+            "$ref": "#/components/schemas/TopicModelKind"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Total",
+            "description": "Number of comments placed on the map."
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TopicSchema"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/TopicPointSchema"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "total",
+          "topics",
+          "points"
+        ],
+        "title": "DiscoverTopicsResponse"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode",
+            "description": "Stable machine-readable error code."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Plain-language explanation that can be shown to the user."
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details",
+            "description": "Optional extra context."
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "empty_comment",
+          "empty_batch",
+          "empty_comment_rows",
+          "too_many_comments",
+          "invalid_csv",
+          "missing_column",
+          "model_not_available",
+          "analysis_failed",
+          "no_usable_topics",
+          "request_validation_failed",
+          "not_found",
+          "internal_error"
+        ],
+        "title": "ErrorCode"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "example": {
+          "error": {
+            "code": "missing_column",
+            "details": {
+              "expected": "comment_text",
+              "found": [
+                "id",
+                "text"
+              ]
+            },
+            "message": "The file must have a 'comment_text' column in the first row."
+          }
+        }
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "ok"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "examples": [
+              "0.1.0"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version"
+        ],
+        "title": "HealthResponse"
+      },
+      "ModelCatalogResponse": {
+        "properties": {
+          "default": {
+            "type": "string",
+            "title": "Default",
+            "description": "Model used when the request does not name one."
+          },
+          "available": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Available",
+            "description": "Models that can be requested."
+          }
+        },
+        "type": "object",
+        "required": [
+          "default",
+          "available"
+        ],
+        "title": "ModelCatalogResponse"
+      },
+      "TopicModelKind": {
+        "type": "string",
+        "enum": [
+          "mock"
+        ],
+        "title": "TopicModelKind"
+      },
+      "TopicPointSchema": {
+        "properties": {
+          "row": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Row",
+            "description": "1-based row number of the comment, header excluded."
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "topic_id": {
+            "type": "integer",
+            "title": "Topic Id"
+          },
+          "x": {
+            "type": "number",
+            "title": "X",
+            "description": "Horizontal position on the 2D map."
+          },
+          "y": {
+            "type": "number",
+            "title": "Y",
+            "description": "Vertical position on the 2D map."
+          }
+        },
+        "type": "object",
+        "required": [
+          "row",
+          "text",
+          "topic_id",
+          "x",
+          "y"
+        ],
+        "title": "TopicPointSchema"
+      },
+      "TopicSchema": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords"
+          },
+          "comment_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Comment Count"
+          },
+          "share": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Share",
+            "description": "Fraction of all comments in this topic."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "keywords",
+          "comment_count",
+          "share"
+        ],
+        "title": "TopicSchema"
+      },
+      "ToxicityModelKind": {
+        "type": "string",
+        "enum": [
+          "mock",
+          "dummy"
+        ],
+        "title": "ToxicityModelKind"
+      },
+      "ToxicityScoresSchema": {
+        "properties": {
+          "toxic": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Toxic"
+          },
+          "severe_toxic": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Severe Toxic"
+          },
+          "obscene": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Obscene"
+          },
+          "threat": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Threat"
+          },
+          "insult": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Insult"
+          },
+          "identity_hate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Identity Hate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "toxic",
+          "severe_toxic",
+          "obscene",
+          "threat",
+          "insult",
+          "identity_hate"
+        ],
+        "title": "ToxicityScoresSchema"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Toxicity",
+      "description": "Score comments for six toxicity categories."
+    },
+    {
+      "name": "Topics",
+      "description": "Group similar comments into topics on a 2D map."
+    },
+    {
+      "name": "Health",
+      "description": "Service status."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+version: '3'
+
+vars:
+  PORT: '{{.PORT | default "8000"}}'
+
+tasks:
+  install:
+    desc: Install backend dependencies (creates .venv)
+    cmds:
+      - uv sync
+
+  dev:
+    desc: Run the API with auto-reload (Swagger at /api/docs)
+    cmds:
+      - uv run uvicorn app.main:app --reload --port {{.PORT}}
+
+  start:
+    desc: Run the API without auto-reload
+    cmds:
+      - uv run uvicorn app.main:app --host 0.0.0.0 --port {{.PORT}}
+
+  test:
+    desc: Run all tests (pass extra pytest args after --, e.g. task backend:test -- -k analyze)
+    cmds:
+      - uv run pytest {{.CLI_ARGS}}
+
+  test:one:
+    desc: Run a single test, e.g. task backend:test:one -- tests/core/test_app.py::test_health_reports_ok
+    cmds:
+      - uv run pytest {{.CLI_ARGS}}
+
+  test:cov:
+    desc: Run tests with a coverage report
+    cmds:
+      - uv run pytest --cov=app --cov-report=term-missing
+
+  lint:
+    desc: Lint and check formatting
+    cmds:
+      - uv run ruff check .
+      - uv run ruff format --check .
+
+  format:
+    desc: Auto-fix lint issues and format the code
+    cmds:
+      - uv run ruff check . --fix
+      - uv run ruff format .
+
+  typecheck:
+    desc: Run mypy in strict mode
+    cmds:
+      - uv run mypy
+
+  check:
+    desc: Lint, type-check and test
+    cmds:
+      - task: lint
+      - task: typecheck
+      - task: test
+
+  openapi:
+    desc: Export the OpenAPI schema to docs/api/openapi.json
+    cmds:
+      - uv run python -m scripts.export_openapi ../docs/api/openapi.json
+
+  docker:build:
+    desc: Build the backend Docker image
+    cmds:
+      - docker build -t semanticlens-backend .

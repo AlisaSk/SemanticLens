@@ -1,0 +1,53 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# ML artifacts (tracked via MLflow / DVC-like workflows, not git)
+mlruns/
+mlartifacts/
+backend/data/raw/
+backend/data/processed/
+backend/artifacts/
+*.joblib
+*.pkl
+*.ckpt
+*.pt
+
+# Docker
+docker-compose.override.yml
+
+# Task
+.task/
+
+# Claude Code (keep shared project settings, ignore personal ones)
+.claude/settings.local.json
+CLAUDE.local.md
