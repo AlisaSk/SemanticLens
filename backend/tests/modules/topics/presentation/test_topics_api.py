@@ -1,0 +1,42 @@
+from fastapi.testclient import TestClient
+
+
+def csv_upload(content: bytes) -> dict[str, tuple[str, bytes, str]]:
+    return {"file": ("comments.csv", content, "text/csv")}
+
+
+def build_csv(count: int) -> bytes:
+    return b"comment_text\n" + b"".join(f"comment {index}\n".encode() for index in range(count))
+
+
+def test_discover_returns_topics_and_points(client: TestClient) -> None:
+    response = client.post("/api/topics/discover", files=csv_upload(build_csv(30)))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["model"] == "mock"
+    assert body["total"] == 30
+    assert len(body["points"]) == 30
+    assert {"id", "label", "keywords", "comment_count", "share"} <= set(body["topics"][0])
+    assert {"row", "text", "topic_id", "x", "y"} <= set(body["points"][0])
+
+
+def test_discover_uses_the_same_validation_as_batch(client: TestClient) -> None:
+    response = client.post("/api/topics/discover", files=csv_upload(b"text\nhello\n"))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "missing_column"
+
+
+def test_discover_rejects_more_than_the_limit(client: TestClient) -> None:
+    response = client.post("/api/topics/discover", files=csv_upload(build_csv(1001)))
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "too_many_comments"
+
+
+def test_models_endpoint_lists_default_and_available(client: TestClient) -> None:
+    response = client.get("/api/topics/models")
+
+    assert response.status_code == 200
+    assert response.json() == {"default": "mock", "available": ["mock"]}

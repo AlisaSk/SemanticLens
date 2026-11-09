@@ -1,0 +1,91 @@
+version: '3'
+
+output: prefixed
+
+includes:
+  backend:
+    taskfile: ./backend/Taskfile.yml
+    dir: ./backend
+  frontend:
+    taskfile: ./frontend/Taskfile.yml
+    dir: ./frontend
+
+tasks:
+  default:
+    desc: List all available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  install:
+    desc: Install backend and frontend dependencies
+    deps: [backend:install, frontend:install]
+
+  dev:
+    desc: Run backend (:8000) and frontend (:5173) together with auto-reload
+    deps: [backend:dev, frontend:dev]
+
+  swagger:
+    desc: Open Swagger UI in the browser (starts the backend if it is not running)
+    cmds:
+      - task: backend:swagger
+
+  test:
+    desc: Run backend and frontend tests
+    cmds:
+      - task: backend:test
+      - task: frontend:test
+
+  lint:
+    desc: Lint backend and frontend
+    cmds:
+      - task: backend:lint
+      - task: frontend:lint
+
+  format:
+    desc: Format backend and frontend code
+    cmds:
+      - task: backend:format
+      - task: frontend:format
+
+  check:
+    desc: Run every quality gate (lint, type-check, tests) for both apps
+    cmds:
+      - task: backend:check
+      - task: frontend:check
+
+  openapi:
+    desc: Re-export the OpenAPI schema to docs/api/openapi.json
+    cmds:
+      - task: backend:openapi
+
+  up:
+    desc: Build and run the whole stack in Docker (app on http://localhost:8080)
+    cmds:
+      - docker compose up --build
+
+  up:detached:
+    desc: Build and run the whole stack in Docker in the background
+    cmds:
+      - docker compose up --build --detach
+
+  down:
+    desc: Stop the Docker stack
+    cmds:
+      - docker compose down
+
+  logs:
+    desc: Follow Docker stack logs
+    cmds:
+      - docker compose logs --follow
+
+  build:
+    desc: Build both Docker images
+    cmds:
+      - docker compose build
+
+  clean:
+    desc: Remove build output, caches and installed dependencies
+    cmds:
+      - task: frontend:clean
+      - rm -rf backend/.venv backend/.pytest_cache backend/.mypy_cache backend/.ruff_cache
