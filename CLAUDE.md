@@ -15,6 +15,7 @@ task install            # uv sync + npm ci
 task dev                # backend :8000 + frontend :5173 (Vite proxies /api)
 task check              # lint + typecheck + tests for both apps
 task up                 # whole stack in Docker, app on :8080, Swagger on /api/docs
+task swagger            # open Swagger UI; starts the backend first if :8000 is not up (scripts/swagger.py)
 task openapi            # re-export docs/api/openapi.json (do this after API changes)
 
 task backend:test -- -k analyze                                        # filter tests

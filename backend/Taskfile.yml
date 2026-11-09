@@ -19,6 +19,13 @@ tasks:
     cmds:
       - uv run uvicorn app.main:app --host 0.0.0.0 --port {{.PORT}}
 
+  swagger:
+    desc: Open Swagger UI in the browser (starts the backend first if it is not running)
+    env:
+      PORT: '{{.PORT}}'
+    cmds:
+      - uv run python -m scripts.swagger
+
   test:
     desc: Run all tests (pass extra pytest args after --, e.g. task backend:test -- -k analyze)
     cmds:

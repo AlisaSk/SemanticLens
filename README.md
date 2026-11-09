@@ -70,7 +70,7 @@ task dev       # backend on :8000 and frontend on :5173 with auto-reload
 ```
 
 - App: http://localhost:5173 (the dev server proxies `/api` to the backend)
-- Swagger UI: http://localhost:8000/api/docs
+- Swagger UI: http://localhost:8000/api/docs (or just run `task swagger` to open it)
 
 To run only one side: `task backend:dev` or `task frontend:dev`.
 
@@ -82,6 +82,7 @@ Run `task` to list everything. The common ones:
 |---------|--------------|
 | `task install` | Install backend and frontend dependencies |
 | `task dev` | Run backend and frontend with auto-reload |
+| `task swagger` | Open Swagger UI in the browser (starts the backend if it is not running) |
 | `task test` | Run all tests |
 | `task check` | Lint, type-check and test both apps |
 | `task format` | Auto-format the code |

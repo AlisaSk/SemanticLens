@@ -25,6 +25,11 @@ tasks:
     desc: Run backend (:8000) and frontend (:5173) together with auto-reload
     deps: [backend:dev, frontend:dev]
 
+  swagger:
+    desc: Open Swagger UI in the browser (starts the backend if it is not running)
+    cmds:
+      - task: backend:swagger
+
   test:
     desc: Run backend and frontend tests
     cmds:
