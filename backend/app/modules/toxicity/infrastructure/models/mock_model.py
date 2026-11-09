@@ -1,25 +1,50 @@
 import hashlib
-import re
 from collections.abc import Sequence
 
 from app.modules.toxicity.domain.entities import ToxicityCategory, ToxicityScores
+from app.modules.toxicity.infrastructure.models.keyword_matcher import KeywordMatcher
 
 KEYWORD_SCORE = 0.9
 EXTRA_KEYWORD_BONUS = 0.03
 BACKGROUND_SCORE_CEILING = 0.08
 
-KEYWORDS: dict[ToxicityCategory, frozenset[str]] = {
-    ToxicityCategory.TOXIC: frozenset(
-        {"idiot", "stupid", "moron", "dumb", "trash", "garbage", "shut", "loser", "hate"}
+KEYWORDS: dict[ToxicityCategory, tuple[str, ...]] = {
+    ToxicityCategory.TOXIC: (
+        "idiot",
+        "stupid",
+        "moron",
+        "dumb",
+        "trash",
+        "garbage",
+        "shut",
+        "loser",
+        "hate",
     ),
-    ToxicityCategory.SEVERE_TOXIC: frozenset({"die", "disgusting", "worthless", "scum"}),
-    ToxicityCategory.OBSCENE: frozenset({"damn", "hell", "crap", "shit", "fuck", "ass"}),
-    ToxicityCategory.THREAT: frozenset({"kill", "murder", "hurt", "destroy", "beat"}),
-    ToxicityCategory.INSULT: frozenset({"idiot", "stupid", "moron", "dumb", "loser", "ugly"}),
-    ToxicityCategory.IDENTITY_HATE: frozenset({"racist", "nazi", "bigot", "subhuman"}),
+    ToxicityCategory.SEVERE_TOXIC: ("die", "disgusting", "worthless", "scum"),
+    ToxicityCategory.OBSCENE: (
+        "damn",
+        "dmn",
+        "hell",
+        "crap",
+        "shit",
+        "sht",
+        "fuck",
+        "fck",
+        "fuk",
+        "ass",
+        "asshole",
+        "bitch",
+        "btch",
+        "piss",
+    ),
+    ToxicityCategory.THREAT: ("kill", "murder", "hurt", "destroy", "beat"),
+    ToxicityCategory.INSULT: ("idiot", "stupid", "moron", "dumb", "loser", "ugly", "bastard"),
+    ToxicityCategory.IDENTITY_HATE: ("racist", "nazi", "bigot", "subhuman"),
 }
 
-WORD_PATTERN = re.compile(r"[a-z']+")
+MATCHERS: dict[ToxicityCategory, KeywordMatcher] = {
+    category: KeywordMatcher(words) for category, words in KEYWORDS.items()
+}
 
 
 class MockToxicityModel:
@@ -29,13 +54,12 @@ class MockToxicityModel:
         return [self._score_text(text) for text in texts]
 
     def _score_text(self, text: str) -> ToxicityScores:
-        words = WORD_PATTERN.findall(text.lower())
         return ToxicityScores(
-            {category: self._score_category(category, words, text) for category in ToxicityCategory}
+            {category: self._score_category(category, text) for category in ToxicityCategory}
         )
 
-    def _score_category(self, category: ToxicityCategory, words: list[str], text: str) -> float:
-        hits = sum(1 for word in words if word in KEYWORDS[category])
+    def _score_category(self, category: ToxicityCategory, text: str) -> float:
+        hits = MATCHERS[category].count_matches(text)
         if hits == 0:
             return self._background_score(category, text)
         return min(1.0, KEYWORD_SCORE + EXTRA_KEYWORD_BONUS * (hits - 1))

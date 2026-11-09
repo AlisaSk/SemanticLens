@@ -43,6 +43,8 @@ Which models are enabled and which one is the default is controlled by environme
 
 The mock models are deterministic, so the demo and tests are repeatable. They are replaced by trained models in the second stage.
 
+The mock toxicity model is keyword-based and uses regular expressions (`KeywordMatcher`), so common obfuscations are detected too: masks (`f*ck`, `f**k`), leet spelling (`sh!t`, `1d10t`, `@ss`), repeated letters (`fuuuck`), separators (`f.u.c.k`) and common suffixes (`fucking`). It matches whole words only (`class` is not flagged), ignores matches made only of mask characters, and does not detect words split by spaces (`f u c k`). To add a word, put it in `KEYWORDS` in `mock_model.py` (lowercase letters only).
+
 ## Frontend
 
 Features live in `frontend/src/features/<feature>/` and are split into three layers:

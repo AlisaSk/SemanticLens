@@ -18,6 +18,41 @@ def test_mock_model_flags_threats() -> None:
     assert scores.score_of(ToxicityCategory.THREAT) >= 0.5
 
 
+@pytest.mark.parametrize(
+    ("text", "category"),
+    [
+        ("what the f*ck", ToxicityCategory.OBSCENE),
+        ("f**king hell", ToxicityCategory.OBSCENE),
+        ("this is sh!t", ToxicityCategory.OBSCENE),
+        ("you @sshole", ToxicityCategory.OBSCENE),
+        ("you are an 1d10t", ToxicityCategory.INSULT),
+        ("such a st*pid take", ToxicityCategory.INSULT),
+        ("I will k!ll you", ToxicityCategory.THREAT),
+        ("m*rder is coming", ToxicityCategory.THREAT),
+        ("you are a r.a.c.i.s.t", ToxicityCategory.IDENTITY_HATE),
+    ],
+)
+def test_mock_model_flags_obfuscated_spellings(text: str, category: ToxicityCategory) -> None:
+    scores = MockToxicityModel().predict([text])[0]
+
+    assert scores.score_of(category) >= 0.5
+    assert scores.is_toxic()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Great class, I passed the assessment!",
+        "The grass is green and the assets are fine",
+        "Hello, this is a *great* video :)",
+        "Price went from $5 to $10 -- 100% worth it!!!",
+        "Compare a**2 and b**2",
+    ],
+)
+def test_mock_model_does_not_flag_innocent_text_that_looks_masked(text: str) -> None:
+    assert not MockToxicityModel().predict([text])[0].is_toxic()
+
+
 def test_mock_model_keeps_friendly_text_below_threshold() -> None:
     scores = MockToxicityModel().predict(["Great video, thanks for sharing!"])[0]
 
