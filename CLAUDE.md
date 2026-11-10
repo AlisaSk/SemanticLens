@@ -34,6 +34,7 @@ Two apps in one repo: `backend/` (FastAPI modular monolith) and `frontend/` (Rea
 Feature modules in `modules/<feature>/` with layers `domain` → `application` → `infrastructure` / `presentation` (dependencies point inward; domain has no framework imports).
 
 - `comment_input`: shared validation for comments and CSV files (`comment_text` column, 1,000-comment limit). `toxicity` and `topics` both use it, so batch and topic uploads fail identically.
+- `mock/` (repo root) holds shared sample files. `mock/topic_comments_100.csv` has an `expected_topic` ground-truth column; a backend test requires the mock topic model to reproduce it, so update the file and the mock triggers together.
 - `core/container.py` is the composition root: the only place that wires use cases to concrete models. Routers get use cases through `request.app.state.container`. `create_app(settings, container)` accepts overrides, which tests use to inject failing models.
 - **Strategy pattern for ML models**: models implement a port (`ToxicityModel.predict`, `TopicModel.discover`). `shared/domain/strategy.py::StrategyRegistry` maps a `*ModelKind` enum to an implementation; the request may name a model, otherwise the configured default is used. To add a model: add an enum value, implement the port in `infrastructure/models/`, register it in that module's `registry_factory.py`. No use case or router changes.
 - Settings (`core/config.py`) come from env vars (default and enabled models per module, CORS). List values are JSON strings.
@@ -43,7 +44,7 @@ Feature modules in `modules/<feature>/` with layers `domain` → `application` �
 
 ### Frontend (`frontend/src`)
 
-Feature folders (`features/<feature>/`) split into `domain` (entities, repository interface, use cases, rules; no React or HTTP), `data` (DTOs, mappers, API repository), `presentation` (components, hooks). `core/http` is a hand-written client (`ApiClient` interface, `FetchApiClient`) that converts the backend error envelope into `AppError`. Dependencies are built in `app/createAppDependencies.ts` and reach components through context (`useDependencies`); components call use cases, never the HTTP client. `@/` aliases `src/`. The topics UI is not built yet (backend endpoint exists). The result CSV for download is generated in the browser by `BuildBatchCsvUseCase`.
+Feature folders (`features/<feature>/`) split into `domain` (entities, repository interface, use cases, rules; no React or HTTP), `data` (DTOs, mappers, API repository), `presentation` (components, hooks). `core/http` is a hand-written client (`ApiClient` interface, `FetchApiClient`) that converts the backend error envelope into `AppError`. Dependencies are built in `app/createAppDependencies.ts` and reach components through context (`useDependencies`); components call use cases, never the HTTP client. `@/` aliases `src/`. Both screens exist: toxicity (single/batch) and topic discovery (SVG map in `features/topics/presentation`, coordinates are normalized by `mapProjection.ts`, so real model output of any scale works). CSV validation, tabs, the upload form and error box are shared in `src/shared`. The result CSV for download is generated in the browser by `BuildBatchCsvUseCase`.
 
 ## Working agreements
 
