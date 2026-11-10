@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Tabs, type TabItem } from '@/shared/presentation/components/Tabs'
 import { BatchPanel } from './components/BatchPanel'
 import { SingleCommentPanel } from './components/SingleCommentPanel'
 
@@ -7,30 +8,17 @@ enum ToxicityTab {
   Batch = 'batch',
 }
 
-const TAB_LABELS: Record<ToxicityTab, string> = {
-  [ToxicityTab.Single]: 'Single Comment',
-  [ToxicityTab.Batch]: 'Batch Analysis',
-}
+const TABS: readonly TabItem<ToxicityTab>[] = [
+  { id: ToxicityTab.Single, label: 'Single Comment' },
+  { id: ToxicityTab.Batch, label: 'Batch Analysis' },
+]
 
 export function ToxicityPage() {
   const [activeTab, setActiveTab] = useState(ToxicityTab.Single)
 
   return (
     <section>
-      <div role="tablist" className="tabs">
-        {Object.values(ToxicityTab).map((tab) => (
-          <button
-            key={tab}
-            role="tab"
-            type="button"
-            aria-selected={tab === activeTab}
-            className={tab === activeTab ? 'tab tab-active' : 'tab'}
-            onClick={() => setActiveTab(tab)}
-          >
-            {TAB_LABELS[tab]}
-          </button>
-        ))}
-      </div>
+      <Tabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
       {activeTab === ToxicityTab.Single ? <SingleCommentPanel /> : <BatchPanel />}
     </section>
   )

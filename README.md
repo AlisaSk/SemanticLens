@@ -14,7 +14,7 @@ The wiki is the source of truth for the project documentation:
 - [API](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/wikis/API)
 - [Architecture](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/wikis/Architecture)
 
-The page sources are kept in [docs/wiki](docs/wiki). The original report and slides are in [docs](docs).
+The page sources are kept in [docs/wiki](docs/wiki). The GitLab wiki is a separate git repository, so the pages are pushed to it with `task wiki:publish` (`task wiki:preview` shows what would change without pushing). The original report and slides are in [docs](docs).
 
 ## Requirements
 
@@ -88,6 +88,7 @@ Run `task` to list everything. The common ones:
 | `task format` | Auto-format the code |
 | `task up` / `task down` | Start / stop the Docker stack |
 | `task openapi` | Re-export `docs/api/openapi.json` |
+| `task wiki:preview` / `task wiki:publish` | Show / push `docs/wiki` pages to the GitLab wiki |
 | `task clean` | Remove caches, build output and installed dependencies |
 | `task backend:test -- -k analyze` | Run a subset of backend tests |
 | `task backend:test:one -- tests/core/test_app.py::test_health_reports_ok` | Run one backend test |
@@ -101,6 +102,7 @@ Backend and frontend tasks are also available from their own folders (`backend/T
 ```
 backend/    FastAPI modular monolith (clean architecture per feature)
 frontend/   React + TypeScript (Vite), domain / data / presentation layers
+mock/       Shared mock files, e.g. a 100-comment CSV for the topic demo
 docs/       Wiki sources, API schema, report and slides
 Taskfile.yml, docker-compose.yml
 ```
@@ -111,7 +113,7 @@ Details are on the [Architecture](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjo
 
 Backend settings come from environment variables; see [backend/.env.example](backend/.env.example). For example, `TOXICITY_DEFAULT_MODEL=dummy` changes the default toxicity model. Frontend settings are in [frontend/.env.example](frontend/.env.example).
 
-The first demo runs on deterministic **mock models**. Real models are added behind the same interfaces later.
+The first demo runs on deterministic **mock models**. Real models are added behind the same interfaces later. To try topic discovery, open the **Topic Discovery** tab and upload [mock/topic_comments_100.csv](mock/topic_comments_100.csv).
 
 ## Contributing
 

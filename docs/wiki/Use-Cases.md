@@ -74,12 +74,14 @@ Related requirements: FR-2, FR-3, FR-7, FR-8.
 
 API: `POST /api/topics/discover`
 
+Demo file: [`mock/topic_comments_100.csv`](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/blob/main/mock/topic_comments_100.csv) (100 comments in 4 groups). In the app, selecting a topic card or a point on the map shows the comments of that topic.
+
 ## Implementation status
 
 | Use case | Backend | Frontend |
 |----------|---------|----------|
 | UC-1 | Mock model | Done |
 | UC-2 | Mock model | Done |
-| UC-3 | Mock model | Planned |
+| UC-3 | Mock model | Done (demo on mock data) |
 
 Real models (TF-IDF + Logistic Regression for toxicity, Sentence Transformers + K-Means for topics) replace the mocks in the second stage.
