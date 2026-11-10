@@ -1,6 +1,6 @@
+import type { ModelCatalogSource, ModelKind } from '@/shared/domain/models/ModelCatalog'
 import type { TopicDiscovery } from '../entities/TopicDiscovery'
-import type { TopicModelKind } from '../entities/TopicModelKind'
 
-export interface TopicsRepository {
-  discoverTopics(file: File, model?: TopicModelKind): Promise<TopicDiscovery>
+export interface TopicsRepository extends ModelCatalogSource {
+  discoverTopics(file: File, model?: ModelKind): Promise<TopicDiscovery>
 }

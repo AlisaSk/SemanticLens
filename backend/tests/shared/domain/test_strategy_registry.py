@@ -3,7 +3,7 @@ from enum import StrEnum
 import pytest
 
 from app.shared.domain.errors import ErrorCode
-from app.shared.domain.strategy import ModelNotAvailableError, StrategyRegistry
+from app.shared.domain.strategy import ModelInfo, ModelNotAvailableError, StrategyRegistry
 
 
 class Color(StrEnum):
@@ -42,3 +42,55 @@ def test_catalog_lists_default_and_available_kinds() -> None:
 
     assert catalog.default_kind == Color.RED
     assert catalog.available_kinds == (Color.RED, Color.BLUE)
+
+
+def build_described_registry() -> StrategyRegistry[Color, str]:
+    infos = {
+        Color.RED: ModelInfo("Red model", "The red one"),
+        Color.BLUE: ModelInfo("Blue model", "The blue one"),
+        Color.GREEN: ModelInfo("Green model", "Planned, not implemented yet"),
+    }
+    strategies = {Color.RED: "red-strategy", Color.BLUE: "blue-strategy"}
+    return StrategyRegistry(Color.RED, strategies, infos)
+
+
+def test_catalog_entries_describe_every_known_model_in_order() -> None:
+    entries = build_described_registry().catalog().entries
+
+    assert [entry.kind for entry in entries] == [Color.RED, Color.BLUE, Color.GREEN]
+    assert [entry.label for entry in entries] == ["Red model", "Blue model", "Green model"]
+    assert entries[0].description == "The red one"
+
+
+def test_catalog_marks_only_registered_models_as_available() -> None:
+    entries = build_described_registry().catalog().entries
+
+    assert [entry.is_available for entry in entries] == [True, True, False]
+
+
+def test_available_kinds_exclude_planned_models() -> None:
+    catalog = build_described_registry().catalog()
+
+    assert catalog.available_kinds == (Color.RED, Color.BLUE)
+    assert catalog.default_kind == Color.RED
+
+
+def test_catalog_without_descriptions_falls_back_to_the_kind() -> None:
+    entries = build_registry().catalog().entries
+
+    assert [(entry.kind, entry.label, entry.is_available) for entry in entries] == [
+        (Color.RED, "red", True),
+        (Color.BLUE, "blue", True),
+    ]
+
+
+def test_registered_model_without_description_is_still_listed() -> None:
+    infos = {Color.RED: ModelInfo("Red model", "The red one")}
+    registry = StrategyRegistry(Color.RED, {Color.RED: "r", Color.BLUE: "b"}, infos)
+
+    entries = registry.catalog().entries
+
+    assert [(entry.kind, entry.is_available) for entry in entries] == [
+        (Color.RED, True),
+        (Color.BLUE, True),
+    ]

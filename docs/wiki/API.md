@@ -55,9 +55,21 @@ Every error, including framework errors such as unknown routes and invalid reque
 
 ### `GET /api/toxicity/models`
 
+Lists every known model, including planned ones. The UI shows models with `is_available: false` as inactive "coming soon" entries and lets the user choose only available ones. When a model is implemented and registered on the backend it becomes available without any frontend change.
+
 ```json
-{ "default": "mock", "available": ["mock", "dummy"] }
+{
+  "default": "mock",
+  "models": [
+    { "kind": "mock", "label": "Mock (demo)", "description": "Keyword-based demo model...", "is_available": true },
+    { "kind": "dummy", "label": "Dummy baseline", "description": "Ignores the text...", "is_available": true },
+    { "kind": "tfidf_logreg", "label": "TF-IDF + Logistic Regression", "description": "...", "is_available": false },
+    { "kind": "distilbert", "label": "DistilBERT (fine-tuned)", "description": "...", "is_available": false }
+  ]
+}
 ```
+
+Requesting a model that is not available returns `400 model_not_available`.
 
 ### `POST /api/toxicity/analyze` (UC-1)
 
@@ -117,9 +129,7 @@ Each `scores` object has the same six fields as in the single-comment response. 
 
 ### `GET /api/topics/models`
 
-```json
-{ "default": "mock", "available": ["mock"] }
-```
+Same shape as `/api/toxicity/models`. Known kinds: `mock`, `tfidf_kmeans`, `sbert_kmeans`, `bertopic`; only `mock` is implemented for now.
 
 ### `POST /api/topics/discover` (UC-3)
 

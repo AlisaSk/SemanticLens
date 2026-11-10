@@ -1,4 +1,4 @@
-import type { TopicModelKind } from './TopicModelKind'
+import type { ModelKind } from '@/shared/domain/models/ModelCatalog'
 
 export interface Topic {
   readonly id: number
@@ -17,7 +17,7 @@ export interface TopicPoint {
 }
 
 export interface TopicDiscovery {
-  readonly model: TopicModelKind
+  readonly model: ModelKind
   readonly total: number
   readonly topics: readonly Topic[]
   readonly points: readonly TopicPoint[]

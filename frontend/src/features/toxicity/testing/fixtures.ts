@@ -6,9 +6,8 @@ import type {
   CommentAnalysisResult,
   ToxicityScores,
 } from '../domain/entities/CommentAnalysis'
-import type { ModelCatalog } from '../domain/entities/ModelCatalog'
+import { buildModelCatalog } from '@/test/buildModelCatalog'
 import { TOXICITY_CATEGORIES, ToxicityCategory } from '../domain/entities/ToxicityCategory'
-import { ToxicityModelKind } from '../domain/entities/ToxicityModelKind'
 import type { ToxicityRepository } from '../domain/repositories/ToxicityRepository'
 
 export function buildScores(overrides: Partial<ToxicityScores> = {}): ToxicityScores {
@@ -31,7 +30,7 @@ export function buildAnalysis(overrides: Partial<CommentAnalysis> = {}): Comment
 export function buildCommentResult(
   overrides: Partial<CommentAnalysisResult> = {},
 ): CommentAnalysisResult {
-  return { model: ToxicityModelKind.Mock, analysis: buildAnalysis(), ...overrides }
+  return { model: 'mock', analysis: buildAnalysis(), ...overrides }
 }
 
 export function buildBatchRow(overrides: Partial<BatchRow> = {}): BatchRow {
@@ -40,17 +39,10 @@ export function buildBatchRow(overrides: Partial<BatchRow> = {}): BatchRow {
 
 export function buildBatch(rows: BatchRow[] = [buildBatchRow()]): BatchAnalysis {
   return {
-    model: ToxicityModelKind.Mock,
+    model: 'mock',
     total: rows.length,
     toxicCount: rows.filter((row) => row.isToxic).length,
     rows,
-  }
-}
-
-export function buildCatalog(): ModelCatalog {
-  return {
-    defaultModel: ToxicityModelKind.Mock,
-    availableModels: [ToxicityModelKind.Mock, ToxicityModelKind.Dummy],
   }
 }
 
@@ -60,7 +52,7 @@ export function buildFakeRepository(
   return {
     analyzeComment: vi.fn().mockResolvedValue(buildCommentResult()),
     analyzeBatch: vi.fn().mockResolvedValue(buildBatch()),
-    listModels: vi.fn().mockResolvedValue(buildCatalog()),
+    listModels: vi.fn().mockResolvedValue(buildModelCatalog()),
     ...overrides,
   } as never
 }
