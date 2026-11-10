@@ -1,11 +1,12 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useDependencies } from '@/app/dependencies'
+import { CsvUploadForm } from '@/shared/presentation/components/CsvUploadForm'
+import { ErrorMessage } from '@/shared/presentation/components/ErrorMessage'
 import { AsyncStatus, useAsyncAction } from '@/shared/presentation/hooks/useAsyncAction'
 import { downloadTextFile } from '@/shared/presentation/lib/downloadTextFile'
 import type { BatchAnalysis } from '../../domain/entities/CommentAnalysis'
-import { CSV_COMMENT_COLUMN, EXPORT_FILE_NAME, MAX_BATCH_COMMENTS } from '../../domain/rules'
+import { EXPORT_FILE_NAME } from '../../domain/rules'
 import { BatchResultsTable } from './BatchResultsTable'
-import { ErrorMessage } from './ErrorMessage'
 
 function BatchResults({ batch, onDownload }: { batch: BatchAnalysis; onDownload: () => void }) {
   return (
@@ -30,36 +31,23 @@ export function BatchPanel() {
     toxicity.analyzeBatch.execute(selectedFile),
   )
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setFile(event.target.files?.[0] ?? null)
-  }
-
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault()
-    void analysis.run(file)
-  }
-
   const handleDownload = () => {
     if (!analysis.data) return
     downloadTextFile(EXPORT_FILE_NAME, toxicity.buildBatchCsv.execute(analysis.data))
   }
 
   return (
-    <form onSubmit={handleSubmit} className="panel">
-      <p className="hint">
-        Upload a CSV file with a <code>{CSV_COMMENT_COLUMN}</code> column. Up to{' '}
-        {MAX_BATCH_COMMENTS.toLocaleString('en-US')} comments per file.
-      </p>
-      <label htmlFor="csv-input">CSV file</label>
-      <input id="csv-input" type="file" accept=".csv,text/csv" onChange={handleFileChange} />
-      <button type="submit" className="button" disabled={analysis.isLoading}>
-        {analysis.isLoading ? 'Analyzing…' : 'Analyze'}
-      </button>
-      {analysis.isLoading && <p role="status">Analyzing…</p>}
+    <CsvUploadForm
+      submitLabel="Analyze"
+      loadingLabel="Analyzing…"
+      isLoading={analysis.isLoading}
+      onFileChange={setFile}
+      onSubmit={() => void analysis.run(file)}
+    >
       {analysis.status === AsyncStatus.Failure && analysis.error && (
         <ErrorMessage error={analysis.error} onRetry={() => void analysis.run(file)} />
       )}
       {analysis.data && <BatchResults batch={analysis.data} onDownload={handleDownload} />}
-    </form>
+    </CsvUploadForm>
   )
 }

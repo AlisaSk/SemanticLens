@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useDependencies } from '@/app/dependencies'
+import { ErrorMessage } from '@/shared/presentation/components/ErrorMessage'
 import { AsyncStatus, useAsyncAction } from '@/shared/presentation/hooks/useAsyncAction'
 import { formatPercent } from '@/shared/presentation/lib/formatPercent'
 import type { CommentAnalysisResult } from '../../domain/entities/CommentAnalysis'
-import { ErrorMessage } from './ErrorMessage'
 import { ScoreMeters } from './ScoreMeters'
 import { Verdict } from './Verdict'
 

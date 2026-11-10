@@ -43,6 +43,8 @@ Which models are enabled and which one is the default is controlled by environme
 
 The mock models are deterministic, so the demo and tests are repeatable. They are replaced by trained models in the second stage.
 
+The mock topic model assigns each comment to one of four fixed themes (Video Quality, Price Discussion, Negative Reactions, Content Feedback) by trigger words, so the files in `mock/` produce meaningful clusters. Comments without trigger words are spread by a stable hash.
+
 The mock toxicity model is keyword-based and uses regular expressions (`KeywordMatcher`), so common obfuscations are detected too: masks (`f*ck`, `f**k`), leet spelling (`sh!t`, `1d10t`, `@ss`), repeated letters (`fuuuck`), separators (`f.u.c.k`) and common suffixes (`fucking`). It matches whole words only (`class` is not flagged), ignores matches made only of mask characters, and does not detect words split by spaces (`f u c k`). To add a word, put it in `KEYWORDS` in `mock_model.py` (lowercase letters only).
 
 ## Frontend
@@ -82,4 +84,3 @@ Backend tests mirror the module layout in `backend/tests/` (pytest). Frontend te
 - Training and evaluation pipelines per ML task, with MLflow tracking.
 - Data drift demonstration with Evidently.
 - GitLab CI for tests and builds.
-- Topic discovery screen in the frontend.

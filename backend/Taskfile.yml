@@ -70,6 +70,16 @@ tasks:
     cmds:
       - uv run python -m scripts.export_openapi ../docs/api/openapi.json
 
+  wiki:preview:
+    desc: Dry run of the wiki publication (clones the wiki, pushes nothing)
+    cmds:
+      - uv run python -m scripts.publish_wiki --dry-run
+
+  wiki:publish:
+    desc: Publish docs/wiki/*.md to the GitLab wiki
+    cmds:
+      - uv run python -m scripts.publish_wiki
+
   docker:build:
     desc: Build the backend Docker image
     cmds:

@@ -59,6 +59,17 @@ tasks:
     cmds:
       - task: backend:openapi
 
+  wiki:preview:
+    desc: Show what would change in the GitLab wiki (clones it, pushes nothing)
+    cmds:
+      - task: backend:wiki:preview
+
+  wiki:publish:
+    desc: Publish docs/wiki/*.md to the GitLab wiki (commits and pushes to the wiki repository)
+    prompt: This will push to the team's GitLab wiki. Continue?
+    cmds:
+      - task: backend:wiki:publish
+
   up:
     desc: Build and run the whole stack in Docker (app on http://localhost:8080)
     cmds:

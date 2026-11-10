@@ -12,6 +12,8 @@
   --ok-bg: #e6f4ee;
   --track: #e6ebf0;
   --radius: 10px;
+  --bg-glow: #dce9f5;
+  --network-rgb: 38 98 160;
   font-family:
     system-ui,
     -apple-system,
@@ -19,7 +21,6 @@
     Roboto,
     sans-serif;
   color: var(--text);
-  background: var(--bg);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,6 +37,8 @@
     --ok: #6fcf9f;
     --ok-bg: #1b3328;
     --track: #2c3643;
+    --bg-glow: #0e2740;
+    --network-rgb: 120 185 240;
   }
 }
 
@@ -44,10 +47,35 @@
 }
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--bg) 0%, var(--bg-glow) 100%) fixed;
+}
+
+.network-background {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-footer {
+  padding: 20px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .app {
+  width: 100%;
+  flex: 1;
   max-width: 960px;
   margin: 0 auto;
   padding: 32px 16px;
@@ -245,4 +273,168 @@ th {
   min-width: 220px;
   max-width: 360px;
   overflow-wrap: anywhere;
+}
+
+:root {
+  --topic-1: #1a9b8c;
+  --topic-2: #5b7fd6;
+  --topic-3: #e07b4a;
+  --topic-4: #9a63c0;
+  --topic-5: #c9a227;
+  --topic-6: #d1568a;
+  --topic-7: #6e9e3c;
+  --topic-8: #7d8794;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --topic-1: #35c2b1;
+    --topic-2: #7f9ee8;
+    --topic-3: #f09a6c;
+    --topic-4: #b887d9;
+    --topic-5: #e0be45;
+    --topic-6: #e87aa7;
+    --topic-7: #93c25b;
+    --topic-8: #a3adba;
+  }
+}
+
+.topic-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chips li {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.topic-map {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.map-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.map-point {
+  opacity: 0.85;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.map-point:hover {
+  opacity: 1;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.map-point-dimmed {
+  opacity: 0.2;
+}
+.map-label {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+}
+
+.topic-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 560px) {
+  .topic-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.topic-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'title title' 'share keywords';
+  align-items: baseline;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.topic-card:hover {
+  border-color: var(--accent);
+}
+.topic-card-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.topic-card-title {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.topic-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.topic-card-share {
+  grid-area: share;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.topic-card-keywords {
+  grid-area: keywords;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.comment-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.comment-list li {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.comment-list li[aria-current='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.comment-row {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-right: 6px;
 }

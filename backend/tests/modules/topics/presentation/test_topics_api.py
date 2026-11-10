@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 
+from tests.paths import TOPIC_COMMENTS_FILE
+
 
 def csv_upload(content: bytes) -> dict[str, tuple[str, bytes, str]]:
     return {"file": ("comments.csv", content, "text/csv")}
@@ -40,3 +42,21 @@ def test_models_endpoint_lists_default_and_available(client: TestClient) -> None
 
     assert response.status_code == 200
     assert response.json() == {"default": "mock", "available": ["mock"]}
+
+
+def test_discover_splits_the_mock_file_into_four_labeled_topics(client: TestClient) -> None:
+    response = client.post(
+        "/api/topics/discover",
+        files={"file": ("topic_comments_100.csv", TOPIC_COMMENTS_FILE.read_bytes(), "text/csv")},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] == 100
+    assert [topic["label"] for topic in body["topics"]] == [
+        "Video Quality",
+        "Price Discussion",
+        "Negative Reactions",
+        "Content Feedback",
+    ]
+    assert {topic["comment_count"] for topic in body["topics"]} == {25}

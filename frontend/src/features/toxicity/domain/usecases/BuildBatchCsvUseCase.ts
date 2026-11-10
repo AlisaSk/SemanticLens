@@ -1,6 +1,6 @@
 import type { BatchAnalysis, BatchRow } from '../entities/CommentAnalysis'
 import { TOXICITY_CATEGORIES } from '../entities/ToxicityCategory'
-import { CSV_COMMENT_COLUMN } from '../rules'
+import { CSV_COMMENT_COLUMN } from '@/shared/domain/csvRules'
 
 const LINE_BREAK = '\r\n'
 const FORMULA_PREFIXES = ['=', '+', '-', '@']
