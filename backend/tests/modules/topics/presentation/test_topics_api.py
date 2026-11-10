@@ -37,11 +37,27 @@ def test_discover_rejects_more_than_the_limit(client: TestClient) -> None:
     assert response.json()["error"]["code"] == "too_many_comments"
 
 
-def test_models_endpoint_lists_default_and_available(client: TestClient) -> None:
+def test_models_endpoint_describes_every_model_and_its_availability(client: TestClient) -> None:
     response = client.get("/api/topics/models")
 
     assert response.status_code == 200
-    assert response.json() == {"default": "mock", "available": ["mock"]}
+    body = response.json()
+    assert body["default"] == "mock"
+    options = {option["kind"]: option for option in body["models"]}
+    assert set(options) == {"mock", "tfidf_kmeans", "sbert_kmeans", "bertopic"}
+    assert options["mock"]["is_available"] is True
+    assert options["bertopic"]["is_available"] is False
+
+
+def test_discover_rejects_a_planned_model_that_is_not_implemented_yet(client: TestClient) -> None:
+    response = client.post(
+        "/api/topics/discover",
+        files=csv_upload(build_csv(5)),
+        data={"model": "bertopic"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "model_not_available"
 
 
 def test_discover_splits_the_mock_file_into_four_labeled_topics(client: TestClient) -> None:

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ToxicityModelKind } from '../domain/entities/ToxicityModelKind'
 import type { AnalyzeBatchResponseDto, AnalyzeCommentResponseDto } from './dto'
-import { toBatchAnalysis, toCommentAnalysisResult, toModelCatalog } from './toxicityMapper'
+import { toBatchAnalysis, toCommentAnalysisResult } from './toxicityMapper'
 
 const scoresDto = {
   toxic: 0.96,
@@ -20,7 +19,7 @@ describe('toxicityMapper', () => {
     }
 
     expect(toCommentAnalysisResult(dto)).toEqual({
-      model: ToxicityModelKind.Mock,
+      model: 'mock',
       analysis: {
         text: 'idiot',
         isToxic: true,
@@ -40,7 +39,7 @@ describe('toxicityMapper', () => {
 
     const batch = toBatchAnalysis(dto)
 
-    expect(batch.model).toBe(ToxicityModelKind.Dummy)
+    expect(batch.model).toBe('dummy')
     expect(batch.total).toBe(1)
     expect(batch.toxicCount).toBe(1)
     expect(batch.rows[0]).toMatchObject({
@@ -48,13 +47,6 @@ describe('toxicityMapper', () => {
       text: 'idiot',
       isToxic: true,
       overallScore: 0.96,
-    })
-  })
-
-  it('maps the model catalog', () => {
-    expect(toModelCatalog({ default: 'mock', available: ['mock', 'dummy'] })).toEqual({
-      defaultModel: ToxicityModelKind.Mock,
-      availableModels: [ToxicityModelKind.Mock, ToxicityModelKind.Dummy],
     })
   })
 })

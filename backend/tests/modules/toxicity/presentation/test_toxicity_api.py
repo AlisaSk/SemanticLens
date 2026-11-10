@@ -146,8 +146,29 @@ def test_batch_requires_a_file(client: TestClient) -> None:
     assert response.json()["error"]["code"] == "request_validation_failed"
 
 
-def test_models_endpoint_lists_default_and_available(client: TestClient) -> None:
+def test_models_endpoint_describes_every_model_and_its_availability(client: TestClient) -> None:
     response = client.get("/api/toxicity/models")
 
     assert response.status_code == 200
-    assert response.json() == {"default": "mock", "available": ["mock", "dummy"]}
+    body = response.json()
+    assert body["default"] == "mock"
+    options = {option["kind"]: option for option in body["models"]}
+    assert set(options) == {"mock", "dummy", "tfidf_logreg", "distilbert"}
+    assert options["mock"]["is_available"] is True
+    assert options["dummy"]["is_available"] is True
+    assert options["distilbert"]["is_available"] is False
+    assert options["distilbert"]["label"] == "DistilBERT (fine-tuned)"
+    assert all(option["description"] for option in options.values())
+
+
+def test_models_endpoint_lists_models_in_a_stable_order(client: TestClient) -> None:
+    kinds = [option["kind"] for option in client.get("/api/toxicity/models").json()["models"]]
+
+    assert kinds == ["mock", "dummy", "tfidf_logreg", "distilbert"]
+
+
+def test_analyze_rejects_a_planned_model_that_is_not_implemented_yet(client: TestClient) -> None:
+    response = client.post("/api/toxicity/analyze", json={"text": "hello", "model": "distilbert"})
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "model_not_available"

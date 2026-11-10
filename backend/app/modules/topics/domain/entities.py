@@ -2,10 +2,31 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from app.shared.domain.errors import DomainError, ErrorCode
+from app.shared.domain.strategy import ModelInfo
 
 
 class TopicModelKind(StrEnum):
     MOCK = "mock"
+    TFIDF_KMEANS = "tfidf_kmeans"
+    SBERT_KMEANS = "sbert_kmeans"
+    BERTOPIC = "bertopic"
+
+
+# Every kind is described here, including planned ones that are not implemented yet.
+TOPIC_MODEL_INFOS: dict[TopicModelKind, ModelInfo] = {
+    TopicModelKind.MOCK: ModelInfo(
+        "Mock (demo)", "Demo model that sorts comments into four fixed themes."
+    ),
+    TopicModelKind.TFIDF_KMEANS: ModelInfo(
+        "TF-IDF + K-Means", "Baseline: word-frequency vectors grouped with K-Means."
+    ),
+    TopicModelKind.SBERT_KMEANS: ModelInfo(
+        "Sentence Transformers + K-Means", "Sentence embeddings grouped with K-Means."
+    ),
+    TopicModelKind.BERTOPIC: ModelInfo(
+        "BERTopic (UMAP + HDBSCAN)", "Advanced topic model that also finds the number of topics."
+    ),
+}
 
 
 class NoUsableTopicsError(DomainError):

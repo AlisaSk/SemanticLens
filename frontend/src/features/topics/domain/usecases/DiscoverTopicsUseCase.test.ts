@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ErrorCode } from '@/core/errors/ErrorCode'
 import { buildCsvFile } from '@/test/buildCsvFile'
-import { TopicModelKind } from '../entities/TopicModelKind'
 import { buildDiscovery, buildFakeTopicsRepository } from '../../testing/fixtures'
 import { DiscoverTopicsUseCase } from './DiscoverTopicsUseCase'
 
@@ -22,9 +21,9 @@ describe('DiscoverTopicsUseCase', () => {
     const repository = buildFakeTopicsRepository()
     const file = buildCsvFile()
 
-    await new DiscoverTopicsUseCase(repository).execute(file, TopicModelKind.Mock)
+    await new DiscoverTopicsUseCase(repository).execute(file, 'mock')
 
-    expect(repository.discoverTopics).toHaveBeenCalledWith(file, TopicModelKind.Mock)
+    expect(repository.discoverTopics).toHaveBeenCalledWith(file, 'mock')
   })
 
   it.each([

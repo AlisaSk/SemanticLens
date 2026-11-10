@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useDependencies } from '@/app/dependencies'
 import { ErrorMessage } from '@/shared/presentation/components/ErrorMessage'
+import { ModelPicker } from '@/shared/presentation/components/ModelPicker'
+import type { ModelSelection } from '@/shared/presentation/hooks/useModelSelection'
 import { AsyncStatus, useAsyncAction } from '@/shared/presentation/hooks/useAsyncAction'
 import { formatPercent } from '@/shared/presentation/lib/formatPercent'
 import type { CommentAnalysisResult } from '../../domain/entities/CommentAnalysis'
@@ -24,10 +26,12 @@ function AnalysisResult({ result }: { result: CommentAnalysisResult }) {
   )
 }
 
-export function SingleCommentPanel() {
+export function SingleCommentPanel({ modelSelection }: { modelSelection?: ModelSelection }) {
   const { toxicity } = useDependencies()
   const [text, setText] = useState('')
-  const analysis = useAsyncAction((value: string) => toxicity.analyzeComment.execute(value))
+  const analysis = useAsyncAction((value: string) =>
+    toxicity.analyzeComment.execute(value, modelSelection?.selectedModel),
+  )
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -44,9 +48,12 @@ export function SingleCommentPanel() {
         placeholder="Type or paste a comment to check"
         onChange={(event) => setText(event.target.value)}
       />
-      <button type="submit" className="button" disabled={analysis.isLoading}>
-        {analysis.isLoading ? 'Analyzing…' : 'Analyze'}
-      </button>
+      <div className="form-actions">
+        {modelSelection && <ModelPicker selection={modelSelection} />}
+        <button type="submit" className="button" disabled={analysis.isLoading}>
+          {analysis.isLoading ? 'Analyzing…' : 'Analyze'}
+        </button>
+      </div>
       {analysis.isLoading && <p role="status">Analyzing…</p>}
       {analysis.status === AsyncStatus.Failure && analysis.error && (
         <ErrorMessage error={analysis.error} onRetry={() => void analysis.run(text)} />

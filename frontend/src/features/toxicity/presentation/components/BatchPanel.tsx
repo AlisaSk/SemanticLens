@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useDependencies } from '@/app/dependencies'
 import { CsvUploadForm } from '@/shared/presentation/components/CsvUploadForm'
+import { ModelPicker } from '@/shared/presentation/components/ModelPicker'
+import type { ModelSelection } from '@/shared/presentation/hooks/useModelSelection'
 import { ErrorMessage } from '@/shared/presentation/components/ErrorMessage'
 import { AsyncStatus, useAsyncAction } from '@/shared/presentation/hooks/useAsyncAction'
 import { downloadTextFile } from '@/shared/presentation/lib/downloadTextFile'
@@ -24,11 +26,11 @@ function BatchResults({ batch, onDownload }: { batch: BatchAnalysis; onDownload:
   )
 }
 
-export function BatchPanel() {
+export function BatchPanel({ modelSelection }: { modelSelection?: ModelSelection }) {
   const { toxicity } = useDependencies()
   const [file, setFile] = useState<File | null>(null)
   const analysis = useAsyncAction((selectedFile: File | null) =>
-    toxicity.analyzeBatch.execute(selectedFile),
+    toxicity.analyzeBatch.execute(selectedFile, modelSelection?.selectedModel),
   )
 
   const handleDownload = () => {
@@ -43,6 +45,7 @@ export function BatchPanel() {
       isLoading={analysis.isLoading}
       onFileChange={setFile}
       onSubmit={() => void analysis.run(file)}
+      modelPicker={modelSelection && <ModelPicker selection={modelSelection} />}
     >
       {analysis.status === AsyncStatus.Failure && analysis.error && (
         <ErrorMessage error={analysis.error} onRetry={() => void analysis.run(file)} />

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ApiClient } from '@/core/http/ApiClient'
 import { buildCsvFile } from '@/test/buildCsvFile'
-import { TopicModelKind } from '../domain/entities/TopicModelKind'
 import { TopicsApiRepository } from './TopicsApiRepository'
 
 const responseDto = {
@@ -35,9 +34,22 @@ describe('TopicsApiRepository', () => {
   it('adds the model to the form when one is selected', async () => {
     const client = buildClient()
 
-    await new TopicsApiRepository(client).discoverTopics(buildCsvFile(), TopicModelKind.Mock)
+    await new TopicsApiRepository(client).discoverTopics(buildCsvFile(), 'mock')
 
     const [, form] = client.postForm.mock.calls[0] as [string, FormData]
     expect(form.get('model')).toBe('mock')
+  })
+
+  it('loads the model catalog from /topics/models', async () => {
+    const client = buildClient()
+    client.get = vi.fn().mockResolvedValue({
+      default: 'mock',
+      models: [{ kind: 'bertopic', label: 'BERTopic', description: '', is_available: false }],
+    })
+
+    const catalog = await new TopicsApiRepository(client).listModels()
+
+    expect(client.get).toHaveBeenCalledWith('/topics/models')
+    expect(catalog.models[0]).toMatchObject({ kind: 'bertopic', isAvailable: false })
   })
 })

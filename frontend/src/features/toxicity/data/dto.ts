@@ -24,8 +24,3 @@ export interface AnalyzeBatchResponseDto {
   toxic_count: number
   results: BatchRowDto[]
 }
-
-export interface ModelCatalogDto {
-  default: string
-  available: string[]
-}

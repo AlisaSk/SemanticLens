@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from app.shared.domain.errors import AnalysisFailedError
+from app.shared.domain.strategy import ModelInfo
 
 TOXICITY_THRESHOLD = 0.5
 
@@ -19,6 +20,25 @@ class ToxicityCategory(StrEnum):
 class ToxicityModelKind(StrEnum):
     MOCK = "mock"
     DUMMY = "dummy"
+    TFIDF_LOGREG = "tfidf_logreg"
+    DISTILBERT = "distilbert"
+
+
+# Every kind is described here, including planned ones that are not implemented yet.
+TOXICITY_MODEL_INFOS: dict[ToxicityModelKind, ModelInfo] = {
+    ToxicityModelKind.MOCK: ModelInfo(
+        "Mock (demo)", "Keyword-based demo model. Deterministic, used to showcase the interface."
+    ),
+    ToxicityModelKind.DUMMY: ModelInfo(
+        "Dummy baseline", "Ignores the text and returns the label frequencies of the dataset."
+    ),
+    ToxicityModelKind.TFIDF_LOGREG: ModelInfo(
+        "TF-IDF + Logistic Regression", "Classic text classifier trained on the Jigsaw dataset."
+    ),
+    ToxicityModelKind.DISTILBERT: ModelInfo(
+        "DistilBERT (fine-tuned)", "Transformer model fine-tuned for toxicity detection."
+    ),
+}
 
 
 class InvalidScoresError(AnalysisFailedError):

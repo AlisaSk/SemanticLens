@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
+import { buildModelCatalog } from '@/test/buildModelCatalog'
 import type { Topic, TopicDiscovery, TopicPoint } from '../domain/entities/TopicDiscovery'
-import { TopicModelKind } from '../domain/entities/TopicModelKind'
 import type { TopicsRepository } from '../domain/repositories/TopicsRepository'
 
 export const VIDEO_TOPIC_ID = 0
@@ -32,7 +32,7 @@ export function buildPoint(overrides: Partial<TopicPoint> = {}): TopicPoint {
 
 export function buildDiscovery(): TopicDiscovery {
   return {
-    model: TopicModelKind.Mock,
+    model: 'mock',
     total: 8,
     topics: [
       buildTopic(),
@@ -88,6 +88,7 @@ export function buildFakeTopicsRepository(
 ): { [Key in keyof TopicsRepository]: ReturnType<typeof vi.fn> } & TopicsRepository {
   return {
     discoverTopics: vi.fn().mockResolvedValue(buildDiscovery()),
+    listModels: vi.fn().mockResolvedValue(buildModelCatalog()),
     ...overrides,
   } as never
 }

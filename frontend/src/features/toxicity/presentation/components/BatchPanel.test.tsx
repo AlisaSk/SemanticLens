@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppError } from '@/core/errors/AppError'
 import { ErrorCode } from '@/core/errors/ErrorCode'
 import { downloadTextFile } from '@/shared/presentation/lib/downloadTextFile'
+import { buildModelSelection } from '@/test/buildModelSelection'
 import { renderWithRepository } from '@/test/renderWithDependencies'
 import {
   buildBatch,
@@ -104,5 +105,29 @@ describe('BatchPanel', () => {
     await uploadAndAnalyze()
 
     expect(await screen.findByRole('status')).toHaveTextContent('Analyzing')
+  })
+})
+
+describe('BatchPanel model selection', () => {
+  it('analyzes the file with the selected model', async () => {
+    const repository = buildFakeRepository()
+    const modelSelection = buildModelSelection({ selectedModel: 'dummy' })
+    renderWithRepository(<BatchPanel modelSelection={modelSelection} />, repository)
+    const file = buildCsvFile()
+
+    const user = userEvent.setup()
+    await user.upload(screen.getByLabelText('CSV file'), file)
+    await user.click(screen.getByRole('button', { name: 'Analyze' }))
+
+    expect(repository.analyzeBatch).toHaveBeenCalledWith(file, 'dummy')
+  })
+
+  it('shows the dropdown next to the Analyze button', () => {
+    renderWithRepository(
+      <BatchPanel modelSelection={buildModelSelection()} />,
+      buildFakeRepository(),
+    )
+
+    expect(screen.getByRole('combobox')).toHaveTextContent('Mock (demo)')
   })
 })
