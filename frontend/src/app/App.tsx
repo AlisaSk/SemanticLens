@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ToxicityPage } from '@/features/toxicity/presentation/ToxicityPage'
 import { TopicsPanel } from '@/features/topics/presentation/components/TopicsPanel'
 import { Tabs, type TabItem } from '@/shared/presentation/components/Tabs'
+import { AppFooter } from './AppFooter'
 
 enum AppSection {
   Toxicity = 'toxicity',
@@ -24,13 +25,16 @@ export function App() {
   const [section, setSection] = useState(AppSection.Toxicity)
 
   return (
-    <main className="app">
-      <header className="app-header">
-        <h1>SemanticLens</h1>
-        <p>{SECTION_DESCRIPTIONS[section]}</p>
-      </header>
-      <Tabs tabs={SECTIONS} activeTab={section} onChange={setSection} />
-      {section === AppSection.Toxicity ? <ToxicityPage /> : <TopicsPanel />}
-    </main>
+    <div className="app-shell">
+      <main className="app">
+        <header className="app-header">
+          <h1>SemanticLens</h1>
+          <p>{SECTION_DESCRIPTIONS[section]}</p>
+        </header>
+        <Tabs tabs={SECTIONS} activeTab={section} onChange={setSection} />
+        {section === AppSection.Toxicity ? <ToxicityPage /> : <TopicsPanel />}
+      </main>
+      <AppFooter />
+    </div>
   )
 }

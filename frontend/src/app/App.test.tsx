@@ -16,6 +16,12 @@ describe('App', () => {
     expect(screen.getByRole('tab', { name: 'Single Comment' })).toBeInTheDocument()
   })
 
+  it('shows the team copyright in the footer', () => {
+    renderWithRepositories(<App />)
+
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(/© \d{4} Enjoyers · SemanticLens/)
+  })
+
   it('switches to topic discovery', async () => {
     renderWithRepositories(<App />)
 

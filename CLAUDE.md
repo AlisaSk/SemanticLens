@@ -17,6 +17,7 @@ task check              # lint + typecheck + tests for both apps
 task up                 # whole stack in Docker, app on :8080, Swagger on /api/docs
 task swagger            # open Swagger UI; starts the backend first if :8000 is not up (scripts/swagger.py)
 task openapi            # re-export docs/api/openapi.json (do this after API changes)
+task wiki:preview       # dry run: what would change in the GitLab wiki (publish = task wiki:publish, pushes!)
 
 task backend:test -- -k analyze                                        # filter tests
 task backend:test:one -- tests/core/test_app.py::test_health_reports_ok  # single test
@@ -37,6 +38,7 @@ Feature modules in `modules/<feature>/` with layers `domain` â†’ `application` â
 - `mock/` (repo root) holds shared sample files. `mock/topic_comments_100.csv` has an `expected_topic` ground-truth column; a backend test requires the mock topic model to reproduce it, so update the file and the mock triggers together.
 - `core/container.py` is the composition root: the only place that wires use cases to concrete models. Routers get use cases through `request.app.state.container`. `create_app(settings, container)` accepts overrides, which tests use to inject failing models.
 - **Strategy pattern for ML models**: models implement a port (`ToxicityModel.predict`, `TopicModel.discover`). `shared/domain/strategy.py::StrategyRegistry` maps a `*ModelKind` enum to an implementation; the request may name a model, otherwise the configured default is used. To add a model: add an enum value, implement the port in `infrastructure/models/`, register it in that module's `registry_factory.py`. No use case or router changes.
+- The backend has no `__init__.py` files on purpose (namespace packages). pytest runs with `--import-mode=importlib` and mypy with `explicit_package_bases`; keep both if you touch `pyproject.toml`. Do not recreate the empty files.
 - Settings (`core/config.py`) come from env vars (default and enabled models per module, CORS). List values are JSON strings.
 - **One error envelope** `{"error": {"code", "message", "details"}}` for everything, including framework 404/422 (`core/error_handlers.py`). Domain errors subclass `DomainError` with an `ErrorCode`; the codeâ†’HTTP status map is in `error_handlers.py`. Adding an error means: `ErrorCode` value, error class, status mapping, and the same code in the frontend `ErrorCode` enum.
 - Model failures are wrapped into `AnalysisFailedError` by `guarded_model_call`; keep new use cases going through it.
@@ -44,7 +46,7 @@ Feature modules in `modules/<feature>/` with layers `domain` â†’ `application` â
 
 ### Frontend (`frontend/src`)
 
-Feature folders (`features/<feature>/`) split into `domain` (entities, repository interface, use cases, rules; no React or HTTP), `data` (DTOs, mappers, API repository), `presentation` (components, hooks). `core/http` is a hand-written client (`ApiClient` interface, `FetchApiClient`) that converts the backend error envelope into `AppError`. Dependencies are built in `app/createAppDependencies.ts` and reach components through context (`useDependencies`); components call use cases, never the HTTP client. `@/` aliases `src/`. Both screens exist: toxicity (single/batch) and topic discovery (SVG map in `features/topics/presentation`, coordinates are normalized by `mapProjection.ts`, so real model output of any scale works). CSV validation, tabs, the upload form and error box are shared in `src/shared`. The result CSV for download is generated in the browser by `BuildBatchCsvUseCase`.
+Feature folders (`features/<feature>/`) split into `domain` (entities, repository interface, use cases, rules; no React or HTTP), `data` (DTOs, mappers, API repository), `presentation` (components, hooks). `core/http` is a hand-written client (`ApiClient` interface, `FetchApiClient`) that converts the backend error envelope into `AppError`. Dependencies are built in `app/createAppDependencies.ts` and reach components through context (`useDependencies`); components call use cases, never the HTTP client. `@/` aliases `src/`. Both screens exist: toxicity (single/batch) and topic discovery (SVG map in `features/topics/presentation`, coordinates are normalized by `mapProjection.ts`, so real model output of any scale works). CSV validation, tabs, the upload form and error box are shared in `src/shared`. The page background is a canvas particle network (`shared/presentation/background`; pure simulation in `networkSimulation.ts`, honors `prefers-reduced-motion`); it relies on `:root` having no `background`, otherwise `body` paints over it. The result CSV for download is generated in the browser by `BuildBatchCsvUseCase`.
 
 ## Working agreements
 
