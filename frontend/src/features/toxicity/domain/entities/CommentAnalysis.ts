@@ -1,5 +1,5 @@
 import type { ToxicityCategory } from './ToxicityCategory'
-import type { ToxicityModelKind } from './ToxicityModelKind'
+import type { ModelKind } from '@/shared/domain/models/ModelCatalog'
 
 export type ToxicityScores = Readonly<Record<ToxicityCategory, number>>
 
@@ -11,7 +11,7 @@ export interface CommentAnalysis {
 }
 
 export interface CommentAnalysisResult {
-  readonly model: ToxicityModelKind
+  readonly model: ModelKind
   readonly analysis: CommentAnalysis
 }
 
@@ -20,7 +20,7 @@ export interface BatchRow extends CommentAnalysis {
 }
 
 export interface BatchAnalysis {
-  readonly model: ToxicityModelKind
+  readonly model: ModelKind
   readonly total: number
   readonly toxicCount: number
   readonly rows: readonly BatchRow[]

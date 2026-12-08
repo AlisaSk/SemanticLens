@@ -589,26 +589,61 @@
             "title": "Default",
             "description": "Model used when the request does not name one."
           },
-          "available": {
+          "models": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ModelOptionSchema"
             },
             "type": "array",
-            "title": "Available",
-            "description": "Models that can be requested."
+            "title": "Models",
+            "description": "Every known model, in display order."
           }
         },
         "type": "object",
         "required": [
           "default",
-          "available"
+          "models"
         ],
         "title": "ModelCatalogResponse"
+      },
+      "ModelOptionSchema": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Value to send as `model` in requests."
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Human-readable name."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "One-sentence explanation of the model."
+          },
+          "is_available": {
+            "type": "boolean",
+            "title": "Is Available",
+            "description": "False for planned models that are not implemented or enabled yet."
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "label",
+          "description",
+          "is_available"
+        ],
+        "title": "ModelOptionSchema"
       },
       "TopicModelKind": {
         "type": "string",
         "enum": [
-          "mock"
+          "mock",
+          "tfidf_kmeans",
+          "sbert_kmeans",
+          "bertopic"
         ],
         "title": "TopicModelKind"
       },
@@ -693,7 +728,9 @@
         "type": "string",
         "enum": [
           "mock",
-          "dummy"
+          "dummy",
+          "tfidf_logreg",
+          "distilbert"
         ],
         "title": "ToxicityModelKind"
       },

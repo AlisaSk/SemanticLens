@@ -1,18 +1,20 @@
 # SemanticLens
 
+> **Work in progress:** the final version will be released on 15.12.2026.
+
 Toxicity detection and topic discovery for comments. Semester project of the **Enjoyers** team (MLE, CTU FEL).
 
 Users can check a single comment for six toxicity categories, upload a CSV file with up to 1,000 comments, download the scored results, and (next stage) explore discussion topics on an interactive 2D map.
 
 ## Documentation
 
-The wiki is the source of truth for the project documentation:
+The project documentation:
 
-- [Use cases and requirements](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/wikis/Use-Cases)
-- [Git flow](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/wikis/Git-Flow)
-- [Team](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/wikis/Team)
-- [API](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/wikis/API)
-- [Architecture](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/wikis/Architecture)
+- [Use cases and requirements](docs/wiki/Use-Cases.md)
+- [Git flow](docs/wiki/Git-Flow.md)
+- [Team](docs/wiki/Team.md)
+- [API](docs/wiki/API.md)
+- [Architecture](docs/wiki/Architecture.md)
 
 The page sources are kept in [docs/wiki](docs/wiki). The GitLab wiki is a separate git repository, so the pages are pushed to it with `task wiki:publish` (`task wiki:preview` shows what would change without pushing). The original report and slides are in [docs](docs).
 
@@ -107,7 +109,7 @@ docs/       Wiki sources, API schema, report and slides
 Taskfile.yml, docker-compose.yml
 ```
 
-Details are on the [Architecture](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/wikis/Architecture) page.
+Details are on the [Architecture](docs/wiki/Architecture.md) page.
 
 ## Configuration
 
@@ -117,6 +119,6 @@ The first demo runs on deterministic **mock models**. Real models are added behi
 
 ## Contributing
 
-Follow the [git flow](https://gitlab.fel.cvut.cz/B261_BECM33MLE/enjoyers/-/wikis/Git-Flow): branches `fea/ENJ-<name>` and `fix/ENJ-<name>`, no direct merges into `main` or `dev`, no force pushes.
+Follow the [git flow](docs/wiki/Git-Flow.md): branches `fea/ENJ-<name>` and `fix/ENJ-<name>`, no direct merges into `main` or `dev`, no force pushes.
 
 Write the domain first, then the tests, then the implementation. Run `task check` before opening a merge request.

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AppError } from '@/core/errors/AppError'
 import { ErrorCode } from '@/core/errors/ErrorCode'
-import { ToxicityModelKind } from '../entities/ToxicityModelKind'
 import { buildCommentResult, buildFakeRepository } from '../../testing/fixtures'
 import { AnalyzeCommentUseCase } from './AnalyzeCommentUseCase'
 
@@ -20,9 +19,9 @@ describe('AnalyzeCommentUseCase', () => {
   it('passes the selected model to the repository', async () => {
     const repository = buildFakeRepository()
 
-    await new AnalyzeCommentUseCase(repository).execute('hello', ToxicityModelKind.Dummy)
+    await new AnalyzeCommentUseCase(repository).execute('hello', 'dummy')
 
-    expect(repository.analyzeComment).toHaveBeenCalledWith('hello', ToxicityModelKind.Dummy)
+    expect(repository.analyzeComment).toHaveBeenCalledWith('hello', 'dummy')
   })
 
   it.each(['', '   ', '\n\t'])(

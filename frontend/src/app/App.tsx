@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ToxicityPage } from '@/features/toxicity/presentation/ToxicityPage'
 import { TopicsPanel } from '@/features/topics/presentation/components/TopicsPanel'
+import { TabPanel } from '@/shared/presentation/components/TabPanel'
 import { Tabs, type TabItem } from '@/shared/presentation/components/Tabs'
 import { AppFooter } from './AppFooter'
 
@@ -32,7 +33,12 @@ export function App() {
           <p>{SECTION_DESCRIPTIONS[section]}</p>
         </header>
         <Tabs tabs={SECTIONS} activeTab={section} onChange={setSection} />
-        {section === AppSection.Toxicity ? <ToxicityPage /> : <TopicsPanel />}
+        <TabPanel label="Toxicity Detection" isActive={section === AppSection.Toxicity}>
+          <ToxicityPage />
+        </TabPanel>
+        <TabPanel label="Topic Discovery" isActive={section === AppSection.Topics}>
+          <TopicsPanel />
+        </TabPanel>
       </main>
       <AppFooter />
     </div>

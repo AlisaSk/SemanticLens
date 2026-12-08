@@ -39,7 +39,7 @@ To add a model:
 3. Register it in the module's `registry_factory.py`.
 4. Add a test for it. No use case or router changes are needed.
 
-Which models are enabled and which one is the default is controlled by environment variables (see `backend/.env.example`).
+Planned models are already listed in the model-kind enum and described in `*_MODEL_INFOS`, so the UI shows them as "coming soon" until a factory is registered. Which implemented models are enabled (all by default) and which one is the default is controlled by environment variables (see `backend/.env.example`).
 
 The mock models are deterministic, so the demo and tests are repeatable. They are replaced by trained models in the second stage.
 
@@ -56,6 +56,8 @@ Features live in `frontend/src/features/<feature>/` and are split into three lay
 | `domain` | Entities, the repository interface, use cases, rules. No framework or HTTP code. |
 | `data` | API DTOs, mappers to domain entities, the repository implementation |
 | `presentation` | React components and hooks |
+
+The model dropdown next to each run button is built from `GET /api/<feature>/models`. Planned models are shown as inactive "Coming soon" entries and become selectable as soon as the backend reports them as available, with no frontend change. The chosen model is kept while the user switches tabs.
 
 `src/core` has the HTTP client (`ApiClient` interface, `FetchApiClient` implementation) and the shared `AppError` / `ErrorCode`. `src/app` wires dependencies (`createAppDependencies`) and exposes them to components through React context. Components call use cases and never the HTTP client directly.
 

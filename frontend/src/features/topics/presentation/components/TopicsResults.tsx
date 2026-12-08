@@ -48,25 +48,31 @@ export function TopicsResults({
           <li key={chip}>{chip}</li>
         ))}
       </ul>
-      <div className="result-card">
-        <header className="result-header">
-          <h3>Topic Map</h3>
-          <span className="hint">2D embedding visualization</span>
-        </header>
-        <TopicMapChart
-          discovery={discovery}
-          selectedTopicId={selection.topicId}
-          selectedRow={selection.row}
-          onSelectPoint={selectPoint}
-          onSelectTopic={toggleTopic}
-        />
+      <div className="topic-layout">
+        <div className="topic-main">
+          <div className="result-card">
+            <header className="result-header">
+              <h3>Topic Map</h3>
+              <span className="hint">2D embedding visualization</span>
+            </header>
+            <TopicMapChart
+              discovery={discovery}
+              selectedTopicId={selection.topicId}
+              selectedRow={selection.row}
+              onSelectPoint={selectPoint}
+              onSelectTopic={toggleTopic}
+            />
+          </div>
+          <TopicLegend
+            topics={discovery.topics}
+            selectedTopicId={selection.topicId}
+            onSelectTopic={toggleTopic}
+          />
+        </div>
+        <div className="topic-side">
+          <TopicComments topic={selectedTopic} comments={comments} selectedRow={selection.row} />
+        </div>
       </div>
-      <TopicLegend
-        topics={discovery.topics}
-        selectedTopicId={selection.topicId}
-        onSelectTopic={toggleTopic}
-      />
-      <TopicComments topic={selectedTopic} comments={comments} selectedRow={selection.row} />
     </section>
   )
 }

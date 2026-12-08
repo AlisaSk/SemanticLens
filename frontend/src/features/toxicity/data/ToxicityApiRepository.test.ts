@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ApiClient } from '@/core/http/ApiClient'
-import { ToxicityModelKind } from '../domain/entities/ToxicityModelKind'
 import { buildCsvFile } from '../testing/fixtures'
 import { ToxicityApiRepository } from './ToxicityApiRepository'
 
@@ -32,10 +31,7 @@ describe('ToxicityApiRepository', () => {
   it('posts the comment as JSON to /toxicity/analyze', async () => {
     const client = buildClient({ model: 'mock', analysis: analysisDto })
 
-    const result = await new ToxicityApiRepository(client).analyzeComment(
-      'idiot',
-      ToxicityModelKind.Dummy,
-    )
+    const result = await new ToxicityApiRepository(client).analyzeComment('idiot', 'dummy')
 
     expect(client.postJson).toHaveBeenCalledWith('/toxicity/analyze', {
       text: 'idiot',
@@ -65,18 +61,22 @@ describe('ToxicityApiRepository', () => {
   it('adds the model to the form when one is selected', async () => {
     const client = buildClient({ model: 'dummy', total: 0, toxic_count: 0, results: [] })
 
-    await new ToxicityApiRepository(client).analyzeBatch(buildCsvFile(), ToxicityModelKind.Dummy)
+    await new ToxicityApiRepository(client).analyzeBatch(buildCsvFile(), 'dummy')
 
     const [, form] = client.postForm.mock.calls[0] as [string, FormData]
     expect(form.get('model')).toBe('dummy')
   })
 
   it('loads the model catalog from /toxicity/models', async () => {
-    const client = buildClient({ default: 'mock', available: ['mock'] })
+    const client = buildClient({
+      default: 'mock',
+      models: [{ kind: 'mock', label: 'Mock (demo)', description: 'Demo', is_available: true }],
+    })
 
     const catalog = await new ToxicityApiRepository(client).listModels()
 
     expect(client.get).toHaveBeenCalledWith('/toxicity/models')
-    expect(catalog.defaultModel).toBe(ToxicityModelKind.Mock)
+    expect(catalog.defaultModel).toBe('mock')
+    expect(catalog.models[0]).toMatchObject({ kind: 'mock', isAvailable: true })
   })
 })
